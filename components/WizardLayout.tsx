@@ -83,7 +83,6 @@ export default function WizardLayout() {
     if (hash) {
       const index = STEPS.findIndex((s) => s.id === hash);
       if (index >= 0) {
-        setDirection(0);
         setCurrentStep(index);
       }
     }

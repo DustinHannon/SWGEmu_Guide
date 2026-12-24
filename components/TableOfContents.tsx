@@ -65,11 +65,13 @@ export default function TableOfContents({
   const [expandedPhases, setExpandedPhases] = useState<number[]>([currentPhase]);
 
   // Keep current phase expanded when it changes
-  useEffect(() => {
+  const [lastPhase, setLastPhase] = useState(currentPhase);
+  if (currentPhase !== lastPhase) {
+    setLastPhase(currentPhase);
     setExpandedPhases((prev) =>
       prev.includes(currentPhase) ? prev : [...prev, currentPhase]
     );
-  }, [currentPhase]);
+  }
 
   const togglePhase = (phaseNumber: number) => {
     setExpandedPhases((prev) =>

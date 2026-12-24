@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 import { STEPS } from "@/data/steps";
 
 const STORAGE_KEY = "swgemu-guide-progress";
@@ -33,18 +33,24 @@ function saveProgress(progress: WizardProgress) {
   }
 }
 
-export function useWizardProgress() {
-  const [currentStep, setCurrentStepState] = useState(0);
-  const [visitedSteps, setVisitedSteps] = useState<number[]>([]);
-  const [mounted, setMounted] = useState(false);
+// False on the server and during hydration, true from then on.
+const subscribe = () => () => {};
+const useMounted = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    const progress = loadProgress();
-    setCurrentStepState(progress.currentStep);
-    setVisitedSteps(progress.visitedSteps);
-    setMounted(true);
-  }, []);
+export function useWizardProgress() {
+  // Saved progress differs from the server's render, so nothing that shows it may render until `mounted`.
+  const mounted = useMounted();
+  const [currentStep, setCurrentStepState] = useState(
+    () => loadProgress().currentStep
+  );
+  const [visitedSteps, setVisitedSteps] = useState(
+    () => loadProgress().visitedSteps
+  );
 
   const setCurrentStep = useCallback(
     (step: number) => {
